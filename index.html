@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trenažér zkoušky mediátora</title>
+<meta name="claude:search" content="Interaktivní trenažér písemné části zkoušky zapsaného mediátora s 511 cvičnými otázkami. Nabízí simulaci testu s 60 náhodnými otázkami a dvouhodinovým limitem, procvičování po okruzích s okamžitým vyhodnocením a vysvětlením a opakování chybně zodpovězených otázek. Tmavomodrý kvízový nástroj podobný aplikaci na flash karty.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0a2540;--panel:#0f3157;--line:#24507e;--ink:#f2f7fc;--soft:#a9c3dc;--sky:#8fd3ff;--pink:#ff5c8a;--ok:#5fe0a8;--bad:#ff7a8f}
+
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+.band{padding-inline:max(4vw,16px);padding-block:clamp(18px,3vw,36px)}
+.wrap{max-width:1000px;margin:0 auto}
+header.band{padding-bottom:12px}
+h1{font-weight:300;font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 6px}
+.sub{color:var(--soft);margin:0}
+nav{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+button,select,input{font:inherit;font-size:16px}
+button{min-height:44px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--sky)}
+button:focus-visible,select:focus-visible,input:focus-visible,.opt:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+button.on{background:var(--sky);color:#0a2540;border-color:var(--sky);font-weight:600}
+button.go{background:var(--pink);border-color:var(--pink);color:#fff;font-weight:600}
+button:disabled{opacity:.45;cursor:default}
+select,input{min-height:44px;border-radius:10px;border:1px solid var(--line);background:#0b2a4a;color:var(--ink);padding:0 12px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:18px}
+.stat{background:var(--panel);border-radius:12px;padding:10px 14px}
+.stat b{display:block;font-size:clamp(20px,4vw,26px);font-weight:600;line-height:1.1}
+.stat span{color:var(--soft);font-size:14px}
+.bar{height:8px;background:#0b2a4a;border-radius:4px;overflow:hidden;margin-top:6px}
+.bar i{display:block;height:100%;background:var(--sky)}
+main.band{background:#0d2e52;border-block:1px solid var(--line)}
+.tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:16px}
+.tools label{color:var(--soft);font-size:14px}
+.card{background:var(--panel);border-radius:16px;padding:clamp(16px,3vw,28px)}
+.meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;color:var(--soft);font-size:14px;margin-bottom:10px}
+.tag{border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.tag.w{border-color:var(--pink);color:var(--pink)}
+.q{font-size:clamp(19px,2.4vw,23px);line-height:1.35;margin:0 0 6px;font-weight:600}
+.hint{color:var(--soft);font-size:14px;margin:0 0 16px}
+.opts{display:grid;gap:10px}
+.opt{display:flex;gap:12px;align-items:flex-start;text-align:left;width:100%;min-height:52px;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#0b2a4a;color:var(--ink);line-height:1.4}
+.opt .l{flex:none;width:28px;height:28px;border-radius:8px;border:2px solid var(--soft);display:grid;place-items:center;font-weight:700;font-size:14px}
+.opt.sel{border-color:var(--sky)}
+.opt.sel .l{background:var(--sky);border-color:var(--sky);color:#0a2540}
+.opt.right{border-color:var(--ok);background:#0f3d3a}
+.opt.right .l{border-color:var(--ok)}
+.opt.wrong{border-color:var(--bad);background:#43213a}
+.opt.miss{border-style:dashed;border-color:var(--ok)}
+.res{margin-top:16px;padding:14px 16px;border-radius:12px;background:#0b2a4a;border-inline-start:4px solid var(--soft)}
+.res.ok{border-color:var(--ok)}.res.no{border-color:var(--bad)}
+.res h3{margin:0 0 6px;font-size:18px}
+.res p{margin:6px 0;white-space:pre-line;overflow-wrap:anywhere}
+.res a{color:var(--sky)}
+.acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.timer{font-variant-numeric:tabular-nums;font-weight:600;color:var(--sky)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:6px;margin-top:18px}
+.grid button{padding:0;min-height:40px;font-size:14px}
+.grid button.ans{border-color:var(--sky)}
+.grid button.g{background:#0f3d3a;border-color:var(--ok)}
+.grid button.r{background:#43213a;border-color:var(--bad)}
+.grid button.cur{background:var(--sky);color:#0a2540;border-color:var(--ink)}
+.big{font-size:clamp(44px,8vw,72px);font-weight:300;line-height:1}
+.pass{color:var(--ok)}.fail{color:var(--bad)}
+.secs{display:grid;gap:8px;margin-top:14px}
+.sec{display:grid;grid-template-columns:minmax(0,1fr) 70px;gap:10px;align-items:center;font-size:15px}
+footer.band{color:var(--soft);font-size:14px}
+footer p{margin:4px 0;max-width:760px}
+footer button{min-height:36px;font-size:14px}
+.empty{color:var(--soft)}
+@media(prefers-reduced-motion:no-preference){.bar i{transition:width .3s}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Trenažér zkoušky mediátora</h1>
+<p class="sub">511 cvičných otázek MSp k písemné části s odpověďmi podle práva ke 23. 12. 2026</p>
+<nav id="modes">
+<button id="m-practice" class="on">Procvičování</button>
+<button id="m-wrong">Opakovat chyby</button>
+<button id="m-test">Zkušební test 60 otázek</button>
+</nav>
+<div class="stats" id="stats"></div>
+</div></header>
+
+<main class="band"><div class="wrap" id="view"><p class="empty" id="loading">Načítám otázky…</p></div></main>
+
+<footer class="band"><div class="wrap">
+<p>Nejde o oficiální klíč. Odpovědi jsou ověřené proti aktuálnímu znění předpisů a u otázek z komunikace, psychologie a sociologie proti veřejným zdrojům. Štítek „nejisté“ znamená, že se dá obhájit i jiný výklad, a štítek „změna práva“ znamená, že by podle stavu k 1. 1. 2014 byla správná jiná odpověď. Ministerstvo otázky průběžně aktualizuje.</p>
+<p>Formát testu: 60 otázek, 2 hodiny, správných odpovědí může být víc. Otázka se počítá jen tehdy, když označíte všechny správné. K úspěchu je potřeba aspoň 45 bodů.</p>
+<p>Postup se ukládá jen v tomto prohlížeči. <button id="reset">Vymazat postup</button></p>
+</div></footer>
+
+<script>
+{
+const L='abcde';
+const KEY='medi-trainer-v1';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const link=s=>esc(s).replace(/https?:\/\/[^\s<]+[^\s<.,;)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u}</a>`);
+let Q=[],prog={},S={mode:'practice',sec:'all',order:'seq',pos:0,list:[],sel:[],shown:false,test:null};
+
+function load(){try{prog=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){prog={}}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(prog))}catch(e){}}
+function record(n,ok){const p=prog[n]||{r:0,w:0};ok?p.r++:p.w++;p.last=ok?1:0;prog[n]=p;save()}
+const correct=(q,sel)=>sel.length===q.a.length&&sel.every(i=>q.a.includes(i));
+const secs=()=>[...new Set(Q.map(q=>q.s))];
+
+function stats(){
+  const done=Q.filter(q=>prog[q.n]).length, good=Q.filter(q=>prog[q.n]?.last===1).length, bad=Q.filter(q=>prog[q.n]?.last===0).length;
+  $('stats').innerHTML=[
+    ['Prošlo',done+' / '+Q.length,done/Q.length],
+    ['Naposledy správně',good,done?good/done:0],
+    ['K opakování',bad,done?bad/done:0]
+  ].map(([t,v,f])=>`<div class="stat"><b>${v}</b><span>${t}</span><div class="bar"><i style="width:${Math.round(f*100)}%"></i></div></div>`).join('');
+}
+
+function buildList(){
+  let l=Q.filter(q=>S.sec==='all'||q.s===S.sec);
+  if(S.mode==='wrong') l=l.filter(q=>prog[q.n]?.last===0);
+  else if(S.order==='new') l=l.filter(q=>!prog[q.n]);
+  if(S.order==='rand'||S.mode==='wrong') l=shuffle(l.slice());
+  S.list=l.map(q=>q.n);S.pos=0;S.sel=[];S.shown=false;
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+const byN=n=>Q[n-1];
+
+function tags(q){return `<span class="tag">č. ${q.n}</span><span class="tag">${esc(q.s)}</span>${q.a.length>1?'<span class="tag">více správných</span>':''}${q.u?'<span class="tag w">nejisté</span>':''}${q.c?'<span class="tag w">změna práva</span>':''}`}
+
+function optsHTML(q,sel,shown){
+  return q.o.map((o,i)=>{if(!o)return'';let c='opt';
+    if(sel.includes(i))c+=' sel';
+    if(shown){if(q.a.includes(i))c+=sel.includes(i)?' right':' miss';else if(sel.includes(i))c+=' wrong'}
+    return `<button class="${c}" data-i="${i}" ${shown?'tabindex="-1"':''}><span class="l">${L[i]}</span><span>${esc(o)}</span></button>`}).join('');
+}
+function resHTML(q,sel){
+  const ok=correct(q,sel);
+  const ans=q.none?'Podle dnešního práva není správná žádná z nabízených možností.':'Správně: '+q.a.map(i=>L[i]+')').join(', ');
+  return `<div class="res ${ok?'ok':'no'}"><h3>${ok?'Správně':'Špatně'}</h3><p><b>${esc(ans)}</b></p><p>${link(q.x)}</p></div>`;
+}
+
+function practice(){
+  const secOpts=['all',...secs()].map(s=>`<option value="${esc(s)}"${S.sec===s?' selected':''}>${s==='all'?'Všechny okruhy':esc(s)}</option>`).join('');
+  let tools=`<div class="tools"><label for="sec">Okruh</label><select id="sec">${secOpts}</select>`;
+  if(S.mode==='practice') tools+=`<label for="ord">Pořadí</label><select id="ord"><option value="seq"${S.order==='seq'?' selected':''}>Popořadě</option><option value="rand"${S.order==='rand'?' selected':''}>Náhodně</option><option value="new"${S.order==='new'?' selected':''}>Jen nevyzkoušené</option></select><label for="jump">Otázka č.</label><input id="jump" type="number" min="1" max="511" inputmode="numeric" style="width:96px">`;
+  tools+='</div>';
+  if(!S.list.length){$('view').innerHTML=tools+`<div class="card"><p class="empty">${S.mode==='wrong'?'Žádné chyby k opakování. Otázky, které zodpovíte špatně, se tu objeví.':'V tomto výběru nejsou žádné otázky.'}</p></div>`;bindTools();return}
+  const q=byN(S.list[S.pos]);
+  $('view').innerHTML=tools+`<div class="card">
+   <div class="meta">${tags(q)}<span>${S.pos+1} / ${S.list.length}</span></div>
+   <p class="q">${esc(q.q)}</p><p class="hint">${q.a.length>1?'Označte všechny správné odpovědi.':'Označte správnou odpověď. Správných může být i víc.'}</p>
+   <div class="opts" id="opts">${optsHTML(q,S.sel,S.shown)}</div>
+   ${S.shown?resHTML(q,S.sel):''}
+   <div class="acts">
+    <button id="prev"${S.pos?'':' disabled'}>Předchozí</button>
+    ${S.shown?`<button class="go" id="next">${S.pos<S.list.length-1?'Další otázka':'Hotovo'}</button>`:`<button class="go" id="check">Vyhodnotit</button><button id="skip">Přeskočit</button>`}
+   </div></div>`;
+  bindTools();
+  $('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b||S.shown)return;toggle(+b.dataset.i);practice()};
+  $('prev').onclick=()=>{S.pos--;S.sel=[];S.shown=false;practice()};
+  if(S.shown)$('next').onclick=next;else{$('check').onclick=check;$('skip').onclick=next}
+}
+function toggle(i){S.sel=S.sel.includes(i)?S.sel.filter(x=>x!==i):[...S.sel,i]}
+function check(){const q=byN(S.list[S.pos]);S.shown=true;record(q.n,correct(q,S.sel));stats();practice()}
+function next(){if(S.pos<S.list.length-1){S.pos++;S.sel=[];S.shown=false;practice()}else{if(S.mode==='wrong')buildList();else{S.pos=0;S.sel=[];S.shown=false}practice()}window.scrollTo({top:$('view').offsetTop-20})}
+function bindTools(){
+  $('sec').onchange=e=>{S.sec=e.target.value;buildList();practice()};
+  if($('ord'))$('ord').onchange=e=>{S.order=e.target.value;buildList();practice()};
+  if($('jump'))$('jump').onchange=e=>{const n=+e.target.value;if(n>=1&&n<=511){S.sec='all';S.order='seq';buildList();S.pos=S.list.indexOf(n);if(S.pos<0)S.pos=0;practice()}};
+}
+
+/* test */
+function newTest(){
+  const pool=shuffle(Q.filter(q=>!q.none).map(q=>q.n));
+  S.test={ids:pool.slice(0,60).sort((a,b)=>a-b),ans:{},pos:0,start:Date.now(),end:null};
+}
+let tick=null;
+function left(){return Math.max(0,7200000-(Date.now()-S.test.start))}
+const fmt=ms=>{const s=Math.ceil(ms/1000);return `${Math.floor(s/3600)}:${String(Math.floor(s%3600/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`};
+function testView(){
+  clearInterval(tick);
+  const T=S.test;
+  if(!T){$('view').innerHTML=`<div class="card"><p class="q">Simulace písemné části</p><p>60 náhodných otázek ze všech okruhů, limit 2 hodiny. Odpovědi se vyhodnotí až po odevzdání, stejně jako u skutečné zkoušky. K úspěchu je potřeba aspoň 45 správně zodpovězených otázek.</p><div class="acts"><button class="go" id="start">Spustit test</button></div></div>`;$('start').onclick=()=>{newTest();testView()};return}
+  if(T.end)return testResult();
+  const q=byN(T.ids[T.pos]),sel=T.ans[q.n]||[];
+  const answered=Object.values(T.ans).filter(a=>a.length).length;
+  $('view').innerHTML=`<div class="card">
+   <div class="meta"><span class="timer" id="timer">${fmt(left())}</span><span>Otázka ${T.pos+1} / 60</span><span>Zodpovězeno ${answered}</span></div>
+   <p class="q">${esc(q.q)}</p><p class="hint">Označte všechny správné odpovědi.</p>
+   <div class="opts" id="opts">${optsHTML(q,sel,false)}</div>
+   <div class="acts"><button id="tprev"${T.pos?'':' disabled'}>Předchozí</button><button id="tnext"${T.pos<59?'':' disabled'}>Další</button><button class="go" id="submit">Odevzdat test</button></div>
+   <div class="grid" id="tgrid">${T.ids.map((n,i)=>`<button data-p="${i}" class="${i===T.pos?'cur':(T.ans[n]?.length?'ans':'')}" aria-label="Otázka ${i+1}">${i+1}</button>`).join('')}</div>
+   <div class="res" id="confirm" hidden><p id="cmsg"></p><div class="acts"><button class="go" id="yes">Ano, odevzdat</button><button id="no">Pokračovat v testu</button></div></div>
+  </div>`;
+  $('opts').onclick=e=>{const b=e.target.closest('.opt');if(!b)return;const i=+b.dataset.i;const a=T.ans[q.n]||[];T.ans[q.n]=a.includes(i)?a.filter(x=>x!==i):[...a,i];testView()};
+  $('tprev').onclick=()=>{T.pos--;testView()};
+  $('tnext').onclick=()=>{T.pos++;testView()};
+  $('tgrid').onclick=e=>{const b=e.target.closest('button');if(b){T.pos=+b.dataset.p;testView()}};
+  $('submit').onclick=()=>{$('cmsg').textContent=answered<60?`Nezodpovězených otázek: ${60-answered}. Opravdu odevzdat?`:'Opravdu odevzdat test?';$('confirm').hidden=false;$('yes').focus()};
+  $('yes').onclick=finish;$('no').onclick=()=>{$('confirm').hidden=true};
+  tick=setInterval(()=>{const t=$('timer');if(!t){clearInterval(tick);return}const l=left();t.textContent=fmt(l);if(!l)finish()},1000);
+}
+function finish(){const T=S.test;if(T.end)return;T.end=Date.now();T.ids.forEach(n=>record(n,correct(byN(n),T.ans[n]||[])));stats();testView()}
+function testResult(){
+  const T=S.test,res=T.ids.map(n=>({q:byN(n),ok:correct(byN(n),T.ans[n]||[])})),score=res.filter(r=>r.ok).length;
+  const per=secs().map(s=>{const r=res.filter(x=>x.q.s===s);return r.length?[s,r.filter(x=>x.ok).length,r.length]:null}).filter(Boolean);
+  const rv=T.review??null;
+  $('view').innerHTML=`<div class="card">
+   <p class="big ${score>=45?'pass':'fail'}">${score} / 60</p>
+   <p class="q">${score>=45?'Uspěl(a) byste.':'Neuspěl(a) byste.'} Hranice je 45 bodů.</p>
+   <p class="hint">Čas: ${fmt(Math.min(7200000,T.end-T.start))}</p>
+   <div class="secs">${per.map(([s,g,t])=>`<div class="sec"><div>${esc(s)}<div class="bar"><i style="width:${Math.round(g/t*100)}%"></i></div></div><b>${g} / ${t}</b></div>`).join('')}</div>
+   <div class="grid" id="rgrid">${res.map((r,i)=>`<button data-p="${i}" class="${r.ok?'g':'r'}${rv===i?' cur':''}" aria-label="Otázka ${i+1}: ${r.ok?'správně':'špatně'}">${i+1}</button>`).join('')}</div>
+   ${rv!==null?(()=>{const q=res[rv].q,sel=T.ans[q.n]||[];return `<div class="meta" style="margin-top:18px">${tags(q)}</div><p class="q">${esc(q.q)}</p><div class="opts">${optsHTML(q,sel,true)}</div>${resHTML(q,sel)}`})():'<p class="hint" style="margin-top:12px">Klikněte na číslo otázky a zobrazí se správná odpověď s vysvětlením.</p>'}
+   <div class="acts"><button class="go" id="again">Nový test</button><button id="towrong">Opakovat chyby</button></div></div>`;
+  $('rgrid').onclick=e=>{const b=e.target.closest('button');if(b){T.review=+b.dataset.p;testResult()}};
+  $('again').onclick=()=>{newTest();testView()};
+  $('towrong').onclick=()=>setMode('wrong');
+}
+
+function setMode(m){
+  S.mode=m;['practice','wrong','test'].forEach(x=>$('m-'+x).classList.toggle('on',x===m));
+  clearInterval(tick);
+  if(m==='test')return testView();
+  buildList();practice();
+}
+document.addEventListener('keydown',e=>{
+  if(e.target.matches('input,select,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;
+  const k=e.key.toLowerCase(),i=L.indexOf(k)>=0?L.indexOf(k):('12345'.indexOf(k));
+  if(S.mode==='test'){if(S.test&&!S.test.end){if(i>=0){const b=document.querySelector(`#opts .opt[data-i="${i}"]`);b&&b.click()}else if(k==='arrowright'&&S.test.pos<59){S.test.pos++;testView()}else if(k==='arrowleft'&&S.test.pos>0){S.test.pos--;testView()}}return}
+  if(!S.list.length)return;
+  if(i>=0&&!S.shown){const q=byN(S.list[S.pos]);if(q.o[i]){toggle(i);practice()}}
+  else if(k==='enter'&&!e.target.matches('button')){e.preventDefault();S.shown?next():check()}
+});
+$('m-practice').onclick=()=>setMode('practice');
+$('m-wrong').onclick=()=>setMode('wrong');
+$('m-test').onclick=()=>setMode('test');
+$('reset').onclick=e=>{if(e.target.dataset.c){prog={};save();delete e.target.dataset.c;e.target.textContent='Vymazat postup';stats();if(S.mode!=='test'){buildList();practice()}}else{e.target.dataset.c=1;e.target.textContent='Opravdu vymazat? Klikněte znovu'}};
+
+window.claude?.hot?.snapshot?.(()=>({mode:S.mode,sec:S.sec,order:S.order,pos:S.pos,list:S.list,sel:S.sel,shown:S.shown,test:S.test}));
+function start(d){
+  load();
+  fetch('q.json').then(r=>r.json()).then(data=>{
+    Q=data;stats();
+    if(d&&d.list){Object.assign(S,d);['practice','wrong','test'].forEach(x=>$('m-'+x).classList.toggle('on',x===S.mode));S.mode==='test'?testView():practice()}
+    else setMode('practice');
+  }).catch(()=>{$('view').innerHTML='<p class="empty">Otázky se nepodařilo načíst. Zkuste stránku obnovit.</p>'});
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
